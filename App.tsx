@@ -1,14 +1,14 @@
-
 import React, { useState } from 'react';
 import { HashRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import Home from './Home';
-import SelectProduct from './SelectProduct';
+import { SelectProduct } from './components/SelectProduct';
 import CustomerFollow from './components/CustomerFollow';
 import CustomerDetail from './components/CustomerDetail';
 import { CustomerEdit } from './components/CustomerEdit';
 import { SelectedProduct } from './types';
 
 // Helper component to bridge SelectProduct and Router
+// Ensures that we pass the correct prop 'initialSelectedProducts' expected by SelectProduct.tsx
 const SelectProductPage = ({ 
   onConfirm, 
   initialSelected 
@@ -19,7 +19,7 @@ const SelectProductPage = ({
   const navigate = useNavigate();
   return (
     <SelectProduct 
-      initialSelected={initialSelected} 
+      initialSelectedProducts={initialSelected} 
       onConfirm={(selected) => {
         onConfirm(selected);
         navigate(-1);
@@ -43,7 +43,12 @@ export default function App() {
         <Route path="/" element={<Home selectedProducts={selectedProducts} />} />
         <Route 
           path="/select" 
-          element={<SelectProductPage onConfirm={setSelectedProducts} initialSelected={selectedProducts} />} 
+          element={
+            <SelectProductPage 
+              onConfirm={setSelectedProducts} 
+              initialSelected={selectedProducts} 
+            />
+          } 
         />
         <Route path="/follow" element={<CustomerFollow />} />
         <Route path="/detail" element={<CustomerDetail />} />
