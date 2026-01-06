@@ -20,9 +20,10 @@ export interface SelectedProduct {
  */
 export interface CustomerDetailData {
   // --- 头部基础信息 ---
+  avatar: string;              // 客户头像
   name: string;                // 客户姓名
   gender: string;              // 客户性别（先生/女士）
-  tags: string[];              // 客户标签（如：已加微信、自然进店）
+  tags: { text: string; color: string }[]; // 客户标签（含文本与颜色）
   
   // --- 基本信息模块 ---
   phone: string;               // 联系电话
@@ -43,30 +44,21 @@ export interface CustomerDetailData {
   };
 
   // --- 房子信息 ---
-  houseInfo: {
-    area: string;              // 面积 (m²)
-    budget: string;            // 预算 (如：1600万)
-    type: string;              // 房屋类型 (别墅/大平层)
-    residents: string[];       // 居住人口 (父母/三口之家)
-    purpose: string;           // 用途 (自住/养老/投资)
-    checkInDate: string;       // 预计入住时间
-  };
+  houseInfo: string[];
 
   // --- 工地信息 ---
   siteInfo: {
     visitCount: number;        // 已去工地次数
-    currentStatus: string;     // 当前阶段 (开工前/施工中)
-    designStage: string;       // 设计阶段 (洽谈设计/已定设计)
-    startDate: string;         // 开工时间
+    info: string[];            // 工地描述信息列表
     otherBrands: string;       // 其他已选材料品牌描述
     siteImages: string[];      // 工地实拍图 URL 列表
   };
 
   // --- 客户喜好模块 ---
   preferences: {
-    likeCount: number;         // 喜欢的产品数
-    hesitantCount: number;     // 犹豫的产品数
-    dislikeCount: number;      // 不喜欢的产品数
+    like: { count: number; cover: string };
+    hesitant: { count: number; cover: string };
+    dislike: { count: number; cover: string };
     intentions: {
       spaceName: string;       // 空间名称 (客厅/卫生间)
       products: string[];      // 意向产品系列名
@@ -82,10 +74,10 @@ export interface CustomerDetailData {
 
   // --- 跟进过程统计 ---
   followUpStats: {
-    outCount: number;          // 外出跟进次数
-    visitCount: number;        // 进店跟进次数
-    onlineCount: number;       // 线上触达次数
-  };
+    title: string;             // 统计标题 (如：外出)
+    type: string;              // 统计类型 (如：out)
+    count: string;             // 统计次数描述 (如：1次)
+  }[];
 
   // --- 跟进记录列表 ---
   followUpList: FollowUpEvent[];
@@ -95,7 +87,7 @@ export interface CustomerDetailData {
  * 单条跟进记录事件
  */
 export interface FollowUpEvent {
-  id: string;
+  // id 已删除
   type: 'visit' | 'status' | 'out' | 'online'; // 跟进类型
   title: string;               // 记录标题
   date: string;                // 记录日期

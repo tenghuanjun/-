@@ -66,3 +66,44 @@ export const DEFAULT_FOLLOW_CONFIG: FollowConfig = {
     '无效': '客户已流失，请标记流失原因并保持礼貌关注。'
   }
 };
+
+export const DEFAULT_EDIT_CONFIG = {
+    gender: ['先生', '女士'],
+    wechatStatus: ['已加', '未加'],
+    visitDuration: ['30分钟', '1小时', '2小时+'],
+    source: ['老客户', '设计师', '自然进店'],
+    oldCustomerType: ['转介绍', '回头客'],
+    designerAttitude: ['友好', '一般', '冷淡'],
+    status: ['留信息', '诚意金', '方案中', '全款未送货', '施工中', '已完工', '无效'],
+    isMeasuringHouse: ['是', '否'],
+    tilingMethod: ['全案', '局部'],
+    isAdditionalOrder: ['是', '否'],
+    invalidReason: ['价格贵', '风格不符', '其他'],
+    houseType: ['平层', '别墅', '复式'],
+    residents: ['自己', '老人', '租房'],
+    usage: ['自住', '投资'],
+    renovationStage: ['开工前', '开工后'],
+    renovationDetails: [
+        { label: '水电阶段', value: '水电阶段' },
+        { label: '瓦工阶段', value: '瓦工阶段' },
+        { label: '木工阶段', value: '木工阶段' },
+        { label: '油工阶段', value: '油工阶段' }
+    ],
+    spaces: [
+        { label: '客厅', value: '客厅' },
+        { label: '卫生间', value: '卫生间' },
+        { label: '厨房', value: '厨房' },
+        { label: '卧室', value: '卧室' },
+        { label: '阳台', value: '阳台' }
+    ]
+};
+
+export const DEFAULT_STATUS_CONFIG = [
+    { value: '留信息', message: '客户已初步留下信息，需在3日内建立初步沟通。' },
+    { value: '诚意金', message: '已支付诚意金，需尽快跟进量房与初步方案。' },
+    { value: '方案中', message: '正在深化方案，注意确认产品库存与交期。' },
+    { value: '全款未送货', message: '已支付全款，请协调库房锁定货物。' },
+    { value: '施工中', message: '施工关键期，注意跟进铺贴指导。' },
+    { value: '已完工', message: '客户家已完工，可申请实景拍摄。' },
+    { value: '无效', message: '客户已流失，请标记原因。' }
+];

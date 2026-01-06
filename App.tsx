@@ -1,14 +1,35 @@
 
 import React, { useState } from 'react';
-import { HashRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import Home from './Home';
 import SelectProduct from './SelectProduct';
 import CustomerFollow from './components/CustomerFollow';
 import CustomerDetail from './components/CustomerDetail';
+import { CustomerEdit } from './components/CustomerEdit';
 import { SelectedProduct } from './types';
 
+// Helper component to bridge SelectProduct and Router
+const SelectProductPage = ({ 
+  onConfirm, 
+  initialSelected 
+}: { 
+  onConfirm: (selected: SelectedProduct[]) => void,
+  initialSelected: SelectedProduct[]
+}) => {
+  const navigate = useNavigate();
+  return (
+    <SelectProduct 
+      initialSelected={initialSelected} 
+      onConfirm={(selected) => {
+        onConfirm(selected);
+        navigate(-1);
+      }}
+      onCancel={() => navigate(-1)}
+    />
+  );
+};
+
 export default function App() {
-  // State initialized as requested with the specific object array
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([
     { "id": "c_02", "name": "马卡龙" },
     { "id": "c_10", "name": "紫金" },
@@ -19,33 +40,23 @@ export default function App() {
   return (
     <HashRouter>
       <Routes>
-        <Route 
-          path="/" 
-          element={
-            <Home 
-              selectedProducts={selectedProducts} 
-            />
-          } 
-        />
+        <Route path="/" element={<Home selectedProducts={selectedProducts} />} />
         <Route 
           path="/select" 
+          element={<SelectProductPage onConfirm={setSelectedProducts} initialSelected={selectedProducts} />} 
+        />
+        <Route path="/follow" element={<CustomerFollow />} />
+        <Route path="/detail" element={<CustomerDetail />} />
+        <Route 
+          path="/edit" 
           element={
-            <SelectProduct 
-              initialSelected={selectedProducts} 
-              onConfirm={setSelectedProducts} 
+            <CustomerEdit 
+              onBack={() => window.history.back()} 
+              onSave={(data) => {
+                console.log('Saving customer data:', data);
+                window.history.back();
+              }} 
             />
-          } 
-        />
-        <Route 
-          path="/follow" 
-          element={
-            <CustomerFollow />
-          } 
-        />
-        <Route 
-          path="/detail" 
-          element={
-            <CustomerDetail />
           } 
         />
       </Routes>

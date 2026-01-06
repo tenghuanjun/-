@@ -1,12 +1,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, Edit3 } from 'lucide-react';
 
 /**
  * 单条跟进记录事件
  */
 interface FollowUpEvent {
-  id: string;
+  // id: string; // 已删除
   type: 'visit' | 'status' | 'out' | 'online'; // 跟进类型
   title: string;               // 记录标题
   date: string;                // 记录日期
@@ -30,9 +31,10 @@ interface PreferenceStatus {
  */
 interface CustomerDetailData {
   // --- 头部基础信息 ---
+  avatar: string;              // 客户头像
   name: string;                // 客户姓名
   gender: string;              // 客户性别（先生/女士）
-  tags: string[];              // 客户标签（如：已加微信、自然进店）
+  tags: { text: string; color: string }[]; // 客户标签（含文本与颜色）
   
   // --- 基本信息模块 ---
   phone: string;               // 联系电话
@@ -58,9 +60,7 @@ interface CustomerDetailData {
   // --- 工地信息 ---
   siteInfo: {
     visitCount: number;        // 已去工地次数
-    currentStatus: string;     // 当前阶段
-    designStage: string;       // 设计阶段
-    startDate: string;         // 开工时间
+    info: string[];            // 工地描述信息列表 (如: ["开工前-洽谈设计公司-开工时间-2025-12-16"])
     otherBrands: string;       // 其他已选材料品牌描述
     siteImages: string[];      // 工地实拍图 URL 列表
   };
@@ -85,10 +85,10 @@ interface CustomerDetailData {
 
   // --- 跟进过程统计 ---
   followUpStats: {
-    outCount: number;          // 外出跟进次数
-    visitCount: number;        // 进店跟进次数
-    onlineCount: number;       // 线上触达次数
-  };
+    title: string;             // 统计标题 (如：外出)
+    type: string;              // 统计类型 (如：out)
+    count: string;             // 统计次数描述 (如：1次)
+  }[];
 
   // --- 跟进记录列表 ---
   followUpList: FollowUpEvent[];
@@ -99,13 +99,13 @@ const SectionHeader = ({ title, onEdit }: { title: string; onEdit?: () => void }
   <div className="flex items-center justify-between mb-4 flex-shrink-0">
     <h3 className="text-[15px] font-bold text-gray-800">{title}</h3>
     {onEdit && (
-      <button className="text-[#4096ff] text-[13px] hover:opacity-70">修改</button>
+      <button onClick={onEdit} className="text-[#4096ff] text-[13px] hover:opacity-70">修改</button>
     )}
   </div>
 );
 
 const InfoCard = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <div className={`bg-white border border-gray-100 rounded-xl p-5 shadow-sm flex flex-col ${className}`}>
+  <div className={`bg-white border border-gray-100 rounded-xl p-5 shadow-sm flex flex-col h-[300px] overflow-hidden ${className}`}>
     {children}
   </div>
 );
@@ -142,7 +142,14 @@ const TimelineItem = ({ event }: { event: FollowUpEvent }) => (
 export default function CustomerDetail() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [filterType, setFilterType] = useState<string>('all');
   
+  // 各模块查看更多状态
+  const [showMoreBasic, setShowMoreBasic] = useState(false);
+  const [showMorePayment, setShowMorePayment] = useState(false);
+  const [showMoreHouse, setShowMoreHouse] = useState(false);
+  const [showMorePrefs, setShowMorePrefs] = useState(false);
+
   // 所有数据由后端配置，以下为模拟数据
   const [data, setData] = useState<CustomerDetailData | null>(null);
 
@@ -150,16 +157,20 @@ export default function CustomerDetail() {
     // 模拟从后端接口获取客户全量详情
     setTimeout(() => {
       setData({
+        avatar: "https://picsum.photos/seed/customer_avatar_1/200",
         name: "客户姓名",
         gender: "先生/女士",
-        tags: ["已加微信", "自然进店客户"],
+        tags: [
+          { text: "已加微信", color: "#07c160" },
+          { text: "自然进店客户", color: "#ff9900" }
+        ],
         phone: "+86 130 0000 0000",
         firstReceptionDate: "2025-10-01",
         projectAddress: "北京市 朝阳区东土城路建达大厦24层",
         profession: "律师",
         recognition: "女方特别注重装修,特别注重环保，比较有主见….",
         aesthetic: "穿的都是名牌衣物，拎名牌包，完美主义….",
-        granularity: "该客户比较有主见，细节控，非常有审美，要求颗粒度极高。",
+        granularity: "该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。该客户比较有主见，细节控，非常有审美，要求颗粒度极高。",
         paymentStatus: {
           title: "全款未送货",
           brickScheme: "全案",
@@ -177,9 +188,7 @@ export default function CustomerDetail() {
         ],
         siteInfo: {
           visitCount: 5,
-          currentStatus: "开工前",
-          designStage: "洽谈设计公司",
-          startDate: "2025-12-16",
+          info: ["开工前 - 洽谈设计公司 - 开工时间：2025-12-16"],
           otherBrands: "橱柜选的是顾家；家里的沙发是法国进口的；还有这家的摆件都是从国外著名设计师款，价格贵",
           siteImages: ["https://picsum.photos/seed/41/200", "https://picsum.photos/seed/42/200", "https://picsum.photos/seed/43/200"]
         },
@@ -202,10 +211,15 @@ export default function CustomerDetail() {
           { label: "完工时间", value: "2025-11-31" },
           { label: "入住时间", value: "2026-01-31" }
         ],
-        followUpStats: { outCount: 1, visitCount: 2, onlineCount: 2 },
+        followUpStats: [
+          { title: "全部", type: "all", count: "100次" },
+          { title: "外出", type: "out", count: "1次" },
+          { title: "进店", type: "visit", count: "2次" },
+          { title: "线上触达", type: "online", count: "2次" }
+        ],
         followUpList: [
           { 
-            id: "1", type: "out", title: "外出跟进", date: "2021年12月31日", 
+            type: "out", title: "外出跟进", date: "2021年12月31日", 
             details: [
               { label: "外出地点", value: "工地  客户在场" },
               { label: "跟进类型", value: "沟通方案、铺贴指导" },
@@ -213,10 +227,10 @@ export default function CustomerDetail() {
             ],
             content: "帮客户指导铺贴，交代注意事项"
           },
-          { id: "2", type: "status", title: "状态变更", date: "2021年12月31日", details: [{ label: "变更为", value: "订货款" }] },
-          { id: "3", type: "status", title: "状态变更", date: "2021年12月31日", details: [{ label: "变更为", value: "诚意金" }] },
+          { type: "status", title: "状态变更", date: "2021年12月31日", details: [{ label: "变欢迎", value: "订货款" }] },
+          { type: "status", title: "状态变更", date: "2021年12月31日", details: [{ label: "变欢迎", value: "诚意金" }] },
           { 
-            id: "4", type: "visit", title: "客户进店 (门店名称)", date: "2021年12月31日",
+            type: "visit", title: "客户进店 (门店名称)", date: "2021年12月31日",
             details: [
               { label: "跟进类型", value: "确认产品、沟通方案" },
               { label: "配合人", value: "品牌管家、绘图" },
@@ -226,7 +240,7 @@ export default function CustomerDetail() {
             content: "客户对产品风格比较认可，核心疑虑仍然那是价格问题，但交了诚意金"
           },
           {
-            id: "5", type: "visit", title: "客户进店 (北居然店)", date: "2021年12月31日",
+            type: "visit", title: "客户进店 (北居然店)", date: "2021年12月31日",
             details: [
               { label: "坐谈时长", value: "15~30分钟" },
               { label: "我和我的服务", value: ["概念方案", "交诚意金", "尺寸测量", "深化方案", "绘制排砖图", "铺贴指导"] },
@@ -265,11 +279,21 @@ export default function CustomerDetail() {
     </div>
   );
 
+  // 根据当前选中的筛选类型过滤跟进记录
+  const filteredFollowUpList = data.followUpList.filter(item => {
+    if (filterType === 'all') return true;
+    return item.type === filterType;
+  });
+
+  const handleEditNavigate = () => {
+    navigate('/edit');
+  };
+
   return (
     <div className="min-h-screen bg-[#f8f9fa] flex flex-col font-sans text-gray-900">
       <header className="sticky top-0 z-30 bg-white border-b border-gray-100 px-4 h-12 flex items-center justify-between">
-        <button onClick={() => navigate(-1)} className="w-8 h-8 flex items-center justify-center">
-          <i className="fa-solid fa-chevron-left text-gray-800 text-lg"></i>
+        <button onClick={() => navigate(-1)} className="w-8 h-8 flex items-center justify-center hover:opacity-70 transition-opacity">
+          <ChevronLeft size={24} className="text-gray-800" />
         </button>
         <h1 className="text-[16px] font-bold">客户详情</h1>
         <div className="w-8"></div>
@@ -277,31 +301,57 @@ export default function CustomerDetail() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full p-4 lg:p-6 space-y-6 pb-24">
         
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-bold">{data.name} {data.gender}</h2>
-              <div className="flex gap-2">
-                {data.tags.map(tag => (
-                  <span key={tag} className={`text-[11px] px-2 py-0.5 rounded border ${tag.includes('微信') ? 'bg-green-50 text-green-600 border-green-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
-                    {tag}
-                  </span>
+        {/* Header Section / Profile Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
+          <div className="flex items-center gap-5">
+            {/* Avatar Image Rendering */}
+            <div className="w-20 h-20 rounded-full flex-shrink-0 shadow-sm overflow-hidden border border-gray-100 bg-gray-200">
+              <img src={data.avatar} alt={data.name} className="w-full h-full object-cover" />
+            </div>
+            
+            <div className="space-y-2">
+              <h2 className="text-[28px] font-bold text-gray-800 leading-tight">
+                {data.name} <span className="font-medium text-gray-700 ml-1">{data.gender}</span>
+              </h2>
+              <div className="flex flex-wrap gap-3">
+                {data.tags.map((tag, idx) => (
+                    <span 
+                      key={idx} 
+                      className="text-[12px] px-4 py-1.5 rounded-full border font-medium bg-transparent"
+                      style={{ 
+                        color: tag.color,
+                        borderColor: tag.color
+                      }}
+                    >
+                      {tag.text}
+                    </span>
                 ))}
               </div>
             </div>
           </div>
-          <div className="flex gap-3">
-            <button className="w-10 h-10 bg-yellow-400 rounded-lg flex items-center justify-center shadow-sm"><i className="fa-solid fa-id-card text-white text-lg"></i></button>
-            <button className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center shadow-sm"><i className="fa-solid fa-robot text-white text-lg"></i></button>
+          
+          <div className="flex gap-4">
+            <button 
+              onClick={handleEditNavigate}
+              className="w-12 h-12 bg-[#07c160] rounded-xl flex items-center justify-center shadow-sm text-white hover:opacity-90 transition-opacity"
+              title="编辑资料"
+            >
+              <Edit3 size={24} />
+            </button>
+            <button className="w-12 h-12 bg-[#ffcc00] rounded-xl flex items-center justify-center shadow-sm text-white hover:opacity-90 transition-opacity">
+              <i className="fa-solid fa-id-card text-xl"></i>
+            </button>
+            <button className="w-12 h-12 bg-[#4a90e2] rounded-xl flex items-center justify-center shadow-sm text-white hover:opacity-90 transition-opacity">
+              <i className="fa-solid fa-robot text-xl"></i>
+            </button>
           </div>
         </div>
 
         {/* Basic Info Row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-auto md:h-[320px]">
-          <InfoCard className="h-full">
-            <SectionHeader title="基本信息" onEdit={() => {}} />
-            <div className="flex-1 overflow-y-auto pr-2 scrollbar-hide space-y-3 text-[14px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <InfoCard>
+            <SectionHeader title="基本信息" onEdit={handleEditNavigate} />
+            <div className={`flex-1 ${showMoreBasic ? 'overflow-y-auto' : 'overflow-hidden'} pr-2 scrollbar-hide space-y-3 text-[14px]`}>
               <div className="flex justify-between items-center">
                 <div className="flex gap-1 items-baseline">
                   <span className="text-gray-500">联系电话：</span>
@@ -316,12 +366,19 @@ export default function CustomerDetail() {
               <div className="flex gap-1"><span className="text-gray-500">审美：</span><span className="text-gray-800 leading-relaxed">{data.aesthetic}</span></div>
               <div className="flex gap-1"><span className="text-gray-500">颗粒度0.01：</span><span className="text-gray-800 leading-relaxed">{data.granularity}</span></div>
             </div>
-            <button className="w-full text-center text-gray-400 text-[12px] pt-3 flex-shrink-0">查看更多</button>
+            {!showMoreBasic && (
+              <button 
+                onClick={() => setShowMoreBasic(true)}
+                className="w-full text-center text-gray-400 text-[12px] pt-3 flex-shrink-0 bg-white hover:text-gray-600"
+              >
+                查看更多
+              </button>
+            )}
           </InfoCard>
 
-          <InfoCard className="h-full">
-            <SectionHeader title={data.paymentStatus.title} onEdit={() => {}} />
-            <div className="flex-1 overflow-y-auto pr-2 scrollbar-hide">
+          <InfoCard>
+            <SectionHeader title={data.paymentStatus.title} onEdit={handleEditNavigate} />
+            <div className={`flex-1 ${showMorePayment ? 'overflow-y-auto' : 'overflow-hidden'} pr-2 scrollbar-hide`}>
               <div className="grid grid-cols-2 gap-y-6 text-[14px]">
                 <div className="flex flex-col gap-1"><span className="text-gray-500 text-[13px]">用砖方案</span><span className="text-gray-800 font-bold">{data.paymentStatus.brickScheme}</span></div>
                 <div className="flex flex-col gap-1"><span className="text-gray-500 text-[13px]">确认方案日期</span><span className="text-gray-800 font-bold">{data.paymentStatus.confirmDate}</span></div>
@@ -329,19 +386,26 @@ export default function CustomerDetail() {
                 <div className="flex flex-col gap-1"><span className="text-gray-500 text-[13px]">交款总额</span><span className="text-gray-800 font-bold">{data.paymentStatus.totalAmount}</span></div>
               </div>
             </div>
+            {!showMorePayment && (
+              <button 
+                onClick={() => setShowMorePayment(true)}
+                className="w-full text-center text-gray-400 text-[12px] pt-3 flex-shrink-0 bg-white hover:text-gray-600"
+              >
+                查看更多
+              </button>
+            )}
           </InfoCard>
         </div>
 
         {/* Property & Site Row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-auto md:h-[460px]">
-          <InfoCard className="h-full">
-            <SectionHeader title="房子+工地" onEdit={() => {}} />
-            <div className="flex-1 overflow-y-auto pr-2 scrollbar-hide space-y-6 text-[14px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <InfoCard>
+            <SectionHeader title="房子+工地" onEdit={handleEditNavigate} />
+            <div className={`flex-1 ${showMoreHouse ? 'overflow-y-auto' : 'overflow-hidden'} pr-2 scrollbar-hide space-y-6 text-[14px]`}>
               <div>
                 <h4 className="font-bold text-gray-800 mb-2 flex items-center gap-1.5 before:content-['•'] before:text-gray-400 before:mr-1">房子</h4>
                 <div className="flex flex-wrap gap-x-4 gap-y-2 text-gray-800 font-medium pl-4">
                   {data.houseInfo.map((item, idx) => {
-                    // 简单的样式区分：如果包含冒号，则可能是长描述，单独一行展示
                     const isLongInfo = item.includes(':') || item.includes('：');
                     return (
                       <span key={idx} className={isLongInfo ? 'w-full block text-gray-500 font-normal mt-1' : ''}>
@@ -357,7 +421,11 @@ export default function CustomerDetail() {
                 <h4 className="font-bold text-gray-800 mb-2 flex items-center gap-1.5 before:content-['•'] before:text-gray-400 before:mr-1">
                   工地 <span className="text-blue-500 font-normal text-[12px] bg-blue-50 px-1.5 py-0.5 rounded ml-1">【已去{data.siteInfo.visitCount}次】</span>
                 </h4>
-                <div className="text-gray-600 pl-4">{data.siteInfo.currentStatus} - {data.siteInfo.designStage} - 开工时间：{data.siteInfo.startDate}</div>
+                <div className="space-y-1 pl-4">
+                  {data.siteInfo.info.map((text, idx) => (
+                    <div key={idx} className="text-gray-600">{text}</div>
+                  ))}
+                </div>
               </div>
               <div>
                 <h4 className="font-bold text-gray-800 mb-2 flex items-center gap-1.5 before:content-['•'] before:text-gray-400 before:mr-1">其他材料选了什么品牌</h4>
@@ -371,36 +439,52 @@ export default function CustomerDetail() {
                 </div>
               </div>
             </div>
-            <button className="w-full text-center text-gray-400 text-[12px] pt-3 flex-shrink-0">查看更多</button>
+            {!showMoreHouse && (
+              <button 
+                onClick={() => setShowMoreHouse(true)}
+                className="w-full text-center text-gray-400 text-[12px] pt-3 flex-shrink-0 bg-white hover:text-gray-600"
+              >
+                查看更多
+              </button>
+            )}
           </InfoCard>
 
-          <InfoCard className="h-full">
-            <SectionHeader title="客户喜好" onEdit={() => {}} />
-            <div className="flex gap-3 mb-6 flex-shrink-0">
-              <PreferenceBox label="喜欢" status={data.preferences.like} />
-              <PreferenceBox label="犹豫" status={data.preferences.hesitant} />
-              <PreferenceBox label="不喜欢" status={data.preferences.dislike} />
-            </div>
-            <div className="flex-1 overflow-y-auto pr-2 scrollbar-hide space-y-6 text-[14px]">
-              <h4 className="font-bold text-gray-800 mb-2">客户意向产品</h4>
-              <div className="space-y-4 pl-1">
-                {data.preferences.intentions.map((intent, i) => (
-                  <div key={i}>
-                    <div className="text-gray-400 text-[12px] mb-1 flex items-center">• {intent.spaceName}</div>
-                    <div className="flex flex-wrap gap-4 text-gray-800 font-bold pl-3">
-                      {intent.products.map(p => <span key={p}>{p}</span>)}
+          <InfoCard>
+            <SectionHeader title="客户喜好" onEdit={handleEditNavigate} />
+            <div className={`flex-1 ${showMorePrefs ? 'overflow-y-auto' : 'overflow-hidden'} pr-2 scrollbar-hide`}>
+              <div className="flex gap-3 mb-6 flex-shrink-0">
+                <PreferenceBox label="喜欢" status={data.preferences.like} />
+                <PreferenceBox label="犹豫" status={data.preferences.hesitant} />
+                <PreferenceBox label="不喜欢" status={data.preferences.dislike} />
+              </div>
+              <div className="space-y-6 text-[14px]">
+                <h4 className="font-bold text-gray-800 mb-2">客户意向产品</h4>
+                <div className="space-y-4 pl-1">
+                  {data.preferences.intentions.map((intent, i) => (
+                    <div key={i}>
+                      <div className="text-gray-400 text-[12px] mb-1 flex items-center">• {intent.spaceName}</div>
+                      <div className="flex flex-wrap gap-4 text-gray-800 font-bold pl-3">
+                        {intent.products.map(p => <span key={p}>{p}</span>)}
+                      </div>
+                      <p className="text-gray-500 mt-1 text-[13px] pl-3 leading-snug">{intent.description}</p>
                     </div>
-                    <p className="text-gray-500 mt-1 text-[13px] pl-3 leading-snug">{intent.description}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
-            <button className="w-full text-center text-gray-400 text-[12px] pt-3 flex-shrink-0">查看更多</button>
+            {!showMorePrefs && (
+              <button 
+                onClick={() => setShowMorePrefs(true)}
+                className="w-full text-center text-gray-400 text-[12px] pt-3 flex-shrink-0 bg-white hover:text-gray-600"
+              >
+                查看更多
+              </button>
+            )}
           </InfoCard>
         </div>
 
         {/* Key Dates Timeline Grid */}
-        <InfoCard className="!p-6 overflow-x-auto">
+        <InfoCard className="!p-6 h-auto min-h-[160px]">
           <SectionHeader title="关键时间" />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-6 min-w-[600px] py-2">
             {data.keyDates.map(item => (
@@ -417,13 +501,27 @@ export default function CustomerDetail() {
            <div className="flex items-center justify-between mb-10">
               <h3 className="text-[17px] font-bold text-gray-900 border-l-[4px] border-[#4080ca] pl-3">客户跟进过程</h3>
               <div className="flex gap-2">
-                 <button className="text-[13px] text-[#4080ca] border border-[#4080ca] px-4 py-1 rounded-lg hover:bg-blue-50">外出 {data.followUpStats.outCount}次</button>
-                 <button className="text-[13px] text-[#4080ca] border border-[#4080ca] px-4 py-1 rounded-lg hover:bg-blue-50">进店 {data.followUpStats.visitCount}次</button>
-                 <button className="text-[13px] text-[#4080ca] border border-[#4080ca] px-4 py-1 rounded-lg hover:bg-blue-50">线上触达 {data.followUpStats.onlineCount}次</button>
+                 {data.followUpStats.map((stat, idx) => (
+                   <button 
+                    key={idx} 
+                    onClick={() => setFilterType(stat.type)}
+                    className={`text-[13px] px-4 py-1 rounded-lg transition-all border ${
+                      filterType === stat.type 
+                      ? 'bg-[#4080ca] text-white border-[#4080ca]' 
+                      : 'text-[#4080ca] border-[#4080ca] hover:bg-blue-50'
+                    }`}
+                   >
+                     {stat.title} {stat.count}
+                   </button>
+                 ))}
               </div>
            </div>
            <div className="follow-up-list space-y-2">
-              {data.followUpList.map(event => <TimelineItem key={event.id} event={event} />)}
+              {filteredFollowUpList.length > 0 ? (
+                filteredFollowUpList.map((event, index) => <TimelineItem key={index} event={event} />)
+              ) : (
+                <div className="text-center py-12 text-gray-400 italic">暂无对应类型的跟进记录</div>
+              )}
            </div>
            <div className="text-center py-8">
               <span className="text-gray-300 text-[13px] tracking-widest font-light">没有了</span>

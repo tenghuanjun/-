@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
 import { request } from '../utils/request';
 import { FollowFormData, FollowConfig } from '../types';
 import { DEFAULT_FOLLOW_CONFIG } from '../data';
@@ -265,8 +266,8 @@ export default function CustomerFollow() {
     return (
         <div className="flex flex-col min-h-screen bg-white text-gray-800 font-sans">
             <header className="flex items-center justify-between px-4 h-12 border-b border-gray-100 sticky top-0 bg-white z-20">
-                <button onClick={() => navigate(-1)} className="p-1 flex items-center justify-center">
-                    <i className="fa-solid fa-chevron-left text-xl text-[#4096ff]"></i>
+                <button onClick={() => navigate(-1)} className="p-1 flex items-center justify-center hover:opacity-70">
+                    <ChevronLeft size={24} className="text-[#4096ff]" />
                 </button>
                 <h1 className="text-[17px] font-medium absolute left-1/2 -translate-x-1/2">客户跟进</h1>
                 <div className="w-8"></div>
