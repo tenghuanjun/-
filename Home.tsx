@@ -41,13 +41,31 @@ export default function Home({ selectedProducts }: HomeProps) {
             )}
           </div>
 
-          <button
-            onClick={() => navigate('/select')}
-            className="w-full bg-gray-900 text-white py-5 rounded-2xl font-bold text-xl hover:bg-black transition-all active:scale-95 shadow-lg flex items-center justify-center gap-3 group"
-          >
-            <span>选择产品</span>
-            <i className="fa-solid fa-plus-circle text-sm group-hover:scale-110 transition-transform"></i>
-          </button>
+          <div className="grid gap-4">
+            <button
+              onClick={() => navigate('/select')}
+              className="w-full bg-gray-900 text-white py-5 rounded-2xl font-bold text-xl hover:bg-black transition-all active:scale-95 shadow-lg flex items-center justify-center gap-3 group"
+            >
+              <span>选择产品</span>
+              <i className="fa-solid fa-plus-circle text-sm group-hover:scale-110 transition-transform"></i>
+            </button>
+
+            <button
+              onClick={() => navigate('/detail')}
+              className="w-full bg-[#4096ff] text-white py-4 rounded-2xl font-bold text-lg hover:opacity-90 transition-all active:scale-95 flex items-center justify-center gap-3 shadow-md"
+            >
+              <span>客户详情</span>
+              <i className="fa-solid fa-address-card text-sm"></i>
+            </button>
+
+            <button
+              onClick={() => navigate('/follow')}
+              className="w-full bg-white text-gray-800 border-2 border-gray-200 py-4 rounded-2xl font-bold text-lg hover:bg-gray-50 transition-all active:scale-95 flex items-center justify-center gap-3"
+            >
+              <span>新增跟进</span>
+              <i className="fa-solid fa-user-edit text-sm"></i>
+            </button>
+          </div>
         </div>
 
         <footer className="pt-12 text-gray-400 text-[10px] tracking-[0.2em] uppercase">

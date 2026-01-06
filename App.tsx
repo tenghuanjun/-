@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import Home from './Home';
 import SelectProduct from './SelectProduct';
+import CustomerFollow from './components/CustomerFollow';
+import CustomerDetail from './components/CustomerDetail';
 import { SelectedProduct } from './types';
 
 export default function App() {
@@ -32,6 +34,18 @@ export default function App() {
               initialSelected={selectedProducts} 
               onConfirm={setSelectedProducts} 
             />
+          } 
+        />
+        <Route 
+          path="/follow" 
+          element={
+            <CustomerFollow />
+          } 
+        />
+        <Route 
+          path="/detail" 
+          element={
+            <CustomerDetail />
           } 
         />
       </Routes>
